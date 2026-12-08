@@ -31,7 +31,7 @@ export function EmailCapture() {
   }
 
   return (
-    <section className="py-12 border-t border-border" style={{ background: "oklch(0.13 0.025 35)" }}>
+    <section id="notify" className="py-12 border-t border-border" style={{ background: "oklch(0.13 0.025 35)" }}>
       <div className="container max-w-lg text-center">
         <div
           className="w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-4"

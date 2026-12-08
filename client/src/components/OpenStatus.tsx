@@ -2,6 +2,11 @@
 
 import { useState, useEffect } from "react";
 import { Clock } from "lucide-react";
+import {
+  SEASONALLY_CLOSED,
+  SEASONAL_CLOSED_HEADING,
+  SEASONAL_REOPEN_TEXT,
+} from "@shared/const";
 
 // Open every day, 11am to 7pm ET
 const OPEN_DAYS = [0, 1, 2, 3, 4, 5, 6]; // Sunday through Saturday
@@ -75,10 +80,33 @@ export function OpenStatus() {
   const [status, setStatus] = useState({ isOpen: false, nextOpenText: "" });
 
   useEffect(() => {
+    if (SEASONALLY_CLOSED) return;
     setStatus(getStatus());
     const interval = setInterval(() => setStatus(getStatus()), 60_000);
     return () => clearInterval(interval);
   }, []);
+
+  if (SEASONALLY_CLOSED) {
+    return (
+      <div
+        className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold"
+        style={{
+          background: "oklch(0.30 0.08 25 / 0.45)",
+          color: "oklch(0.86 0.12 45)",
+          border: "1px solid oklch(0.55 0.14 35 / 0.55)",
+        }}
+      >
+        <span
+          className="w-2 h-2 rounded-full"
+          style={{ background: "oklch(0.62 0.18 35)" }}
+        />
+        {SEASONAL_CLOSED_HEADING}
+        <span style={{ opacity: 0.7 }}>·</span>
+        <Clock className="w-3 h-3" style={{ opacity: 0.8 }} />
+        <span>Reopening {SEASONAL_REOPEN_TEXT}</span>
+      </div>
+    );
+  }
 
   return (
     <div

@@ -10,11 +10,14 @@ import {
   RESTAURANT_JSON_LD,
   buildHomepageFaqJsonLd,
   buildMenuFaqJsonLd,
+  buildRestaurantJsonLd,
   getHomepageDescription,
   getHomepageFaqs,
   getMenuPageDescription,
+  getMenuPageFaqs,
   serializeJsonLd,
 } from "../shared/homepage-seo";
+import { SEASONALLY_CLOSED } from "../shared/const";
 
 const ROOT = path.resolve(__dirname, "..");
 
@@ -80,40 +83,50 @@ test("homepage and /menu titles and descriptions stay within SERP character limi
   assert.match(MENU_PAGE_TITLE, /Menu & Prices/);
   assert.match(MENU_PAGE_TITLE, /Deseronto/);
 
-  for (const enabled of [true, false]) {
-    const homeDesc = getHomepageDescription(enabled);
-    assert.ok(
-      homeDesc.length >= 100 && homeDesc.length <= 158,
-      `Expected getHomepageDescription(${enabled}) <= 158 chars, got ${homeDesc.length}: "${homeDesc}"`,
-    );
-    assert.match(homeDesc, /45 Dundas St, Deseronto/);
-    assert.match(homeDesc, /Hwy 401/);
-    assert.match(homeDesc, /Napanee/);
+  for (const closed of [true, false]) {
+    for (const enabled of [true, false]) {
+      const homeDesc = getHomepageDescription(enabled, closed);
+      assert.ok(
+        homeDesc.length >= 100 && homeDesc.length <= 155,
+        `Expected getHomepageDescription(${enabled}, ${closed}) <= 155 chars, got ${homeDesc.length}: "${homeDesc}"`,
+      );
+      assert.match(homeDesc, /45 Dundas St, Deseronto/);
+      assert.match(homeDesc, /Hwy 401/);
+      assert.match(homeDesc, /Napanee/);
 
-    const menuDesc = getMenuPageDescription(enabled);
-    assert.ok(
-      menuDesc.length >= 100 && menuDesc.length <= 158,
-      `Expected getMenuPageDescription(${enabled}) <= 158 chars, got ${menuDesc.length}: "${menuDesc}"`,
-    );
-    assert.match(menuDesc, /menu & prices/i);
-    assert.match(menuDesc, /Deseronto/);
-    assert.match(menuDesc, /5 mins from Napanee off Hwy 401/);
+      const menuDesc = getMenuPageDescription(enabled, closed);
+      assert.ok(
+        menuDesc.length >= 100 && menuDesc.length <= 155,
+        `Expected getMenuPageDescription(${enabled}, ${closed}) <= 155 chars, got ${menuDesc.length}: "${menuDesc}"`,
+      );
+      assert.match(menuDesc, /menu & prices/i);
+      assert.match(menuDesc, /Deseronto/);
+      assert.match(menuDesc, /5 mins from Napanee off Hwy 401/);
 
-    if (!enabled) {
-      assert.doesNotMatch(homeDesc, /order online|prepaid pickup/i);
-      assert.doesNotMatch(menuDesc, /order online|prepaid pickup/i);
+      if (closed) {
+        assert.match(homeDesc, /closed for the winter season.*reopening Spring 2027/i);
+        assert.match(menuDesc, /closed for winter.*reopening Spring 2027/i);
+        assert.doesNotMatch(homeDesc, /open daily 11am|prepaid pickup/i);
+        assert.doesNotMatch(menuDesc, /open daily 11am|prepaid pickup/i);
+      } else if (!enabled) {
+        assert.doesNotMatch(homeDesc, /order online|prepaid pickup/i);
+        assert.doesNotMatch(menuDesc, /order online|prepaid pickup/i);
+      }
     }
   }
 });
 
 test("SEO and AEO source files contain clean UTF-8 with zero mojibake", () => {
   const files = [
+    "shared/const.ts",
     "shared/homepage-seo.ts",
     "app/layout.tsx",
     "app/page.tsx",
     "app/menu/page.tsx",
+    "app/order/layout.tsx",
     "app/sitemap.ts",
     "client/src/components/Navbar.tsx",
+    "client/src/components/OpenStatus.tsx",
     "public/llms.txt",
     "public/robots.txt",
   ];
@@ -135,30 +148,52 @@ test("JSON-LD helpers serialize valid Restaurant and FAQPage structured data", (
   assert.equal(restaurant.telephone, "+1-343-337-5810");
   assert.equal(restaurant.hasMenu, "https://thestonedchef.ca/menu");
 
-  for (const enabled of [true, false]) {
-    const faqs = getHomepageFaqs(enabled);
-    assert.ok(faqs.length >= 4);
-    const faqRaw = serializeJsonLd(buildHomepageFaqJsonLd(enabled));
-    const parsed = JSON.parse(faqRaw) as {
-      "@context": string;
-      "@type": string;
-      mainEntity: Array<{ name: string; acceptedAnswer: { text: string } }>;
-    };
-    assert.equal(parsed["@context"], "https://schema.org");
-    assert.equal(parsed["@type"], "FAQPage");
-    assert.equal(parsed.mainEntity.length, faqs.length);
-    parsed.mainEntity.forEach((entry, idx) => {
-      assert.equal(entry.name, faqs[idx].question);
-      assert.equal(entry.acceptedAnswer.text, faqs[idx].answer);
-    });
+  // Seasonal closure schema represents winter closure and Spring 2027 reopening cleanly
+  const winterRestaurant = JSON.parse(serializeJsonLd(buildRestaurantJsonLd(true))) as {
+    description: string;
+    openingHoursSpecification: Array<{ validFrom?: string; validThrough?: string }>;
+    specialOpeningHoursSpecification?: Array<{ opens: string; closes: string; validFrom?: string; validThrough?: string }>;
+  };
+  assert.match(winterRestaurant.description, /Closed for the winter season — reopening Spring 2027/);
+  assert.equal(winterRestaurant.openingHoursSpecification[0]?.validFrom, "2027-04-01");
+  assert.equal(winterRestaurant.specialOpeningHoursSpecification?.[0]?.opens, "00:00");
+  assert.equal(winterRestaurant.specialOpeningHoursSpecification?.[0]?.closes, "00:00");
+
+  const openRestaurant = JSON.parse(serializeJsonLd(buildRestaurantJsonLd(false))) as {
+    specialOpeningHoursSpecification?: unknown;
+  };
+  assert.equal(openRestaurant.specialOpeningHoursSpecification, undefined);
+
+  for (const closed of [true, false]) {
+    for (const enabled of [true, false]) {
+      const faqs = getHomepageFaqs(enabled, closed);
+      assert.ok(faqs.length >= 4);
+      if (closed) {
+        assert.match(faqs[0].answer, /closed for the winter season.*reopening Spring 2027/i);
+      }
+      const faqRaw = serializeJsonLd(buildHomepageFaqJsonLd(enabled, closed));
+      const parsed = JSON.parse(faqRaw) as {
+        "@context": string;
+        "@type": string;
+        mainEntity: Array<{ name: string; acceptedAnswer: { text: string } }>;
+      };
+      assert.equal(parsed["@context"], "https://schema.org");
+      assert.equal(parsed["@type"], "FAQPage");
+      assert.equal(parsed.mainEntity.length, faqs.length);
+      parsed.mainEntity.forEach((entry, idx) => {
+        assert.equal(entry.name, faqs[idx].question);
+        assert.equal(entry.acceptedAnswer.text, faqs[idx].answer);
+      });
+    }
   }
 
-  const menuFaqParsed = JSON.parse(serializeJsonLd(buildMenuFaqJsonLd())) as {
+  const menuFaqParsed = JSON.parse(serializeJsonLd(buildMenuFaqJsonLd(SEASONALLY_CLOSED))) as {
     "@type": string;
     mainEntity: Array<{ name: string; acceptedAnswer: { text: string } }>;
   };
   assert.equal(menuFaqParsed["@type"], "FAQPage");
   assert.equal(menuFaqParsed.mainEntity.length, MENU_PAGE_FAQS.length);
+  assert.ok(getMenuPageFaqs(true).some((f) => /closed for the winter season/i.test(f.answer)));
 
   // XSS-safe escaping of script-closing tags
   const xssAttempt = serializeJsonLd({ note: "</script><script>alert(1)</script>" });
@@ -174,17 +209,22 @@ test("homepage, layout, menu, navbar, and next.config wire visible FAQs, crawlab
   const layoutSource = readRepoFile("app/layout.tsx");
   const menuSource = readRepoFile("app/menu/page.tsx");
   const navbarSource = readRepoFile("client/src/components/Navbar.tsx");
+  const openStatusSource = readRepoFile("client/src/components/OpenStatus.tsx");
   const nextConfigSource = readRepoFile("next.config.ts");
 
   assert.match(layoutSource, /RESTAURANT_JSON_LD/);
   assert.match(pageSource, /HOMEPAGE_FAQ_JSON_LD/);
   assert.match(pageSource, /HOMEPAGE_FAQS\.map/);
   assert.match(pageSource, /href="\/menu"/);
+  assert.match(pageSource, /SEASONALLY_CLOSED/);
   assert.doesNotMatch(pageSource, /Pay online or at pickup/i);
 
   assert.match(menuSource, /MENU_PAGE_TITLE/);
   assert.match(menuSource, /MENU_PAGE_FAQS\.map/);
+  assert.match(menuSource, /SEASONALLY_CLOSED/);
   assert.match(navbarSource, /href="\/menu"/);
+  assert.match(navbarSource, /SEASONALLY_CLOSED/);
+  assert.match(openStatusSource, /SEASONALLY_CLOSED/);
   assert.match(nextConfigSource, /htmlLimitedBots:\s*\/\.\*\//);
 });
 
@@ -235,6 +275,7 @@ test("llms.txt and storefront surfaces maintain strict brand isolation and accur
   assert.match(llms, /45 Dundas Street, Deseronto, ON K0K 1X0/);
   assert.match(llms, /5 minutes west of Napanee off Hwy 401 Exit 570/);
   assert.match(llms, /\+1-343-337-5810/);
+  assert.match(llms, /Closed for the winter season — reopening Spring 2027/);
   assert.match(llms, /11:00 AM – 7:00 PM daily/);
   assert.match(llms, /https:\/\/thestonedchef\.ca\/menu/);
   assert.match(llms, /Smash Burgers/i);
