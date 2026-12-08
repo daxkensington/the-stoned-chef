@@ -23,6 +23,10 @@ import {
   ONLINE_ORDERING_ENABLED,
   ORDERING_CLOSED_HEADING,
   ORDERING_CLOSED_MSG,
+  SEASONALLY_CLOSED,
+  SEASONAL_CLOSED_HEADING,
+  SEASONAL_REOPEN_TEXT,
+  SEASONAL_TYPICAL_HOURS,
 } from "@shared/const";
 import { hasCustomizations } from "@shared/customizations";
 import type { MenuItem } from "@shared/menu";
@@ -405,7 +409,7 @@ export default function Home() {
       {/* MENU */}
       <section id="menu" className="py-10 sm:py-14">
         <div className="container">
-          {!ONLINE_ORDERING_ENABLED && (
+          {(!ONLINE_ORDERING_ENABLED || SEASONALLY_CLOSED) && (
             <div
               className="mb-6 rounded-2xl px-5 py-4 text-center"
               style={{
@@ -415,6 +419,16 @@ export default function Home() {
             >
               <p className="font-bold text-foreground">{ORDERING_CLOSED_HEADING}</p>
               <p className="text-sm text-muted-foreground mt-1">{ORDERING_CLOSED_MSG}</p>
+              {SEASONALLY_CLOSED && (
+                <a
+                  href="#notify"
+                  className="inline-flex items-center gap-1 text-xs font-bold mt-2 hover:underline"
+                  style={{ color: "oklch(0.76 0.18 48)" }}
+                >
+                  Get notified when we reopen in {SEASONAL_REOPEN_TEXT}
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </a>
+              )}
             </div>
           )}
 
@@ -655,7 +669,7 @@ export default function Home() {
       {/* PUNCH CARD */}
       <PunchCard />
 
-      <DailySpecials />
+      {!SEASONALLY_CLOSED && <DailySpecials />}
       <Gallery />
 
       {/* STATS */}
@@ -757,7 +771,13 @@ export default function Home() {
               {
                 icon: <Clock className="w-5 h-5" />,
                 title: "Hours",
-                lines: ["Open 7 Days a Week", "11:00 AM – 7:00 PM"],
+                lines: SEASONALLY_CLOSED
+                  ? [
+                      SEASONAL_CLOSED_HEADING,
+                      `Reopening ${SEASONAL_REOPEN_TEXT}`,
+                      `Seasonal hours (Spring–Fall): ${SEASONAL_TYPICAL_HOURS}`,
+                    ]
+                  : ["Open 7 Days a Week", "11:00 AM – 7:00 PM"],
               },
               {
                 icon: <Phone className="w-5 h-5" />,
@@ -988,9 +1008,11 @@ export default function Home() {
               <div className="text-center sm:text-right text-sm text-muted-foreground">
                 <p>&copy; {new Date().getFullYear()} The Stoned Chef</p>
                 <p className="text-xs mt-0.5">
-                  {ONLINE_ORDERING_ENABLED
-                    ? "Prepaid online pickup · Open daily 11am–7pm"
-                    : "45 Dundas St, Deseronto · Open daily 11am–7pm"}
+                  {SEASONALLY_CLOSED
+                    ? `45 Dundas St, Deseronto · Closed for winter — reopening ${SEASONAL_REOPEN_TEXT}`
+                    : ONLINE_ORDERING_ENABLED
+                      ? "Prepaid online pickup · Open daily 11am–7pm"
+                      : "45 Dundas St, Deseronto · Open daily 11am–7pm"}
                 </p>
               </div>
             </div>

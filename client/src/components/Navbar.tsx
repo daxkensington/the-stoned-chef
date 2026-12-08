@@ -4,7 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/contexts/CartContext";
-import { ONLINE_ORDERING_ENABLED } from "@shared/const";
+import {
+  ONLINE_ORDERING_ENABLED,
+  SEASONALLY_CLOSED,
+  SEASONAL_REOPEN_TEXT,
+} from "@shared/const";
 import { CartDrawer } from "./CartDrawer";
 import { ShoppingBag, MapPin, Clock, Sparkles, LogOut } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
@@ -65,7 +69,9 @@ export function Navbar() {
               </Link>
               <span className="flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-primary" />
-                Open Daily · 11am–7pm
+                {SEASONALLY_CLOSED
+                  ? `Closed for Winter · Reopening ${SEASONAL_REOPEN_TEXT}`
+                  : "Open Daily · 11am–7pm"}
               </span>
               <span className="flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-primary" />

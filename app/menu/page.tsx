@@ -6,6 +6,9 @@ import {
   ONLINE_ORDERING_ENABLED,
   ORDERING_CLOSED_HEADING,
   ORDERING_CLOSED_MSG,
+  SEASONALLY_CLOSED,
+  SEASONAL_REOPEN_TEXT,
+  SEASONAL_TYPICAL_HOURS,
 } from "@shared/const";
 import {
   MENU_PAGE_FAQS,
@@ -90,7 +93,16 @@ export default function MenuPage() {
         </h1>
         <p className="text-muted-foreground max-w-2xl mx-auto">
           Deseronto &amp; Napanee area&apos;s favourite chip truck — smash burgers, loaded cheese curd poutines, crispy beer-battered fish &amp; chips,
-          and everything in between. Open daily 11:00&nbsp;AM&nbsp;–&nbsp;7:00&nbsp;PM at 45 Dundas St, Deseronto (5 minutes south of Highway 401 Exit 570 on Hwy 49, just west of Napanee).
+          and everything in between.{" "}
+          {SEASONALLY_CLOSED ? (
+            <>
+              Closed for the winter season — reopening {SEASONAL_REOPEN_TEXT} at 45 Dundas St, Deseronto (5 minutes south of Highway 401 Exit 570 on Hwy 49, just west of Napanee). Typical seasonal hours: {SEASONAL_TYPICAL_HOURS}.
+            </>
+          ) : (
+            <>
+              Open daily 11:00&nbsp;AM&nbsp;–&nbsp;7:00&nbsp;PM at 45 Dundas St, Deseronto (5 minutes south of Highway 401 Exit 570 on Hwy 49, just west of Napanee).
+            </>
+          )}
         </p>
         {ONLINE_ORDERING_ENABLED ? (
           <Link
@@ -192,7 +204,10 @@ export default function MenuPage() {
             Visiting from Napanee, Tyendinaga, Belleville, or Hwy 401?
           </h2>
           <p className="text-sm sm:text-base text-muted-foreground mb-4">
-            Looking for smash burgers, loaded poutine, or crispy fish &amp; chips near Napanee and Deseronto? We&apos;re parked at <strong>45 Dundas Street, Deseronto, ON</strong> — just <strong>5 minutes off Highway 401 Exit 570 (Hwy 49 South)</strong> and a quick drive west of Napanee. Open daily 11:00&nbsp;AM&nbsp;–&nbsp;7:00&nbsp;PM with free plaza parking.
+            Looking for smash burgers, loaded poutine, or crispy fish &amp; chips near Napanee and Deseronto? We&apos;re parked at <strong>45 Dundas Street, Deseronto, ON</strong> — just <strong>5 minutes off Highway 401 Exit 570 (Hwy 49 South)</strong> and a quick drive west of Napanee.{" "}
+            {SEASONALLY_CLOSED
+              ? `Closed for the winter season — reopening ${SEASONAL_REOPEN_TEXT} (typical seasonal hours: ${SEASONAL_TYPICAL_HOURS}), with free plaza parking.`
+              : "Open daily 11:00 AM – 7:00 PM with free plaza parking."}
           </p>
           <div className="grid gap-4 sm:grid-cols-2 text-sm mb-6">
             <div className="rounded-xl bg-secondary/40 p-4">
@@ -218,9 +233,11 @@ export default function MenuPage() {
       {/* Bottom CTA */}
       <section className="container pb-20 text-center">
         <p className="text-sm text-muted-foreground mb-4">
-          {ONLINE_ORDERING_ENABLED
-            ? "Prices in CAD. Item availability updates in real time on the order page."
-            : "Prices in CAD. Ask at the window for today's specials and sold-out items."}
+          {SEASONALLY_CLOSED
+            ? `Prices in CAD (subject to seasonal updates when we reopen in ${SEASONAL_REOPEN_TEXT}).`
+            : ONLINE_ORDERING_ENABLED
+              ? "Prices in CAD. Item availability updates in real time on the order page."
+              : "Prices in CAD. Ask at the window for today's specials and sold-out items."}
         </p>
         {ONLINE_ORDERING_ENABLED ? (
           <Link

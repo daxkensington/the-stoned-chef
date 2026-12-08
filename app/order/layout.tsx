@@ -4,6 +4,8 @@ import {
   ONLINE_ORDERING_ENABLED,
   ORDERING_CLOSED_HEADING,
   ORDERING_CLOSED_MSG,
+  SEASONALLY_CLOSED,
+  SEASONAL_REOPEN_TEXT,
 } from "@shared/const";
 
 // While the till is closed this page must not be indexed or advertised as a
@@ -16,7 +18,9 @@ export const metadata: Metadata = ONLINE_ORDERING_ENABLED
         "Complete your order for pickup from The Stoned Chef chip truck in Deseronto, ON.",
     }
   : {
-      title: `${ORDERING_CLOSED_HEADING} | The Stoned Chef`,
+      title: SEASONALLY_CLOSED
+        ? `Closed for Winter — Reopening ${SEASONAL_REOPEN_TEXT} | The Stoned Chef`
+        : `${ORDERING_CLOSED_HEADING} | The Stoned Chef`,
       description: ORDERING_CLOSED_MSG,
       robots: "noindex, follow",
     };
