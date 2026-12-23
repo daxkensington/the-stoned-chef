@@ -13,7 +13,6 @@ overrides:
   '@humanfs/node@0.16.7': 0.16.8
   brace-expansion@1.1.12: 1.1.21
   js-yaml@4.1.1: 4.3.2
-  axios@<1.20.0: ^1.20.0
   brace-expansion@<1.1.20: ^1.1.20
   brace-expansion@>=3.0.0 <5.0.12: ^5.0.12
   browserslist@<=4.28.6: ^4.28.7
@@ -32,6 +31,7 @@ overrides:
   follow-redirects@<1.16.2: ^1.16.2
   zod@>=4.0.0 <4.6.6: ^4.6.6
   cross-spawn@7: 7.1.1
+  axios@>=1.0.0 <1.21.0: 1.21.1
 
 importers:
 
@@ -2229,8 +2229,8 @@ packages:
     resolution: {integrity: sha512-9WTZxEjsZ7b13TH8JPmbV2z8CHbl80/2hm3XPEG4JgNdQLK81IBRXmSxHfMAOkSqQeRxT/0dwNDz2GOm3zzpcQ==}
     engines: {node: '>=4'}
 
-  axios@1.20.0:
-    resolution: {integrity: sha512-r8aOh8j9cGKpgQAqpzrUHnSIc6a59Y3Xf/cv8sy1DrHCkZHzQGEuoq1tARk6qSyDdtQGSDgpb9kFlruzPvrgwg==}
+  axios@1.21.1:
+    resolution: {integrity: sha512-6eI5Q/Y4u/Um9dDlsRoq5pY2rxnUTv+L4PpLitnbk/i4jb3MxLZ5CsN5Ih3IysbeRYK4pR+P7qfMsOQl9fwwFQ==}
 
   axobject-query@4.1.0:
     resolution: {integrity: sha512-qIj0G9wZbMGNLjLmg1PT6v2mE9AH2zlnADJD/2tC6E00hgmhUOfEB6greHPAfLRSufHqROIUTkw6E+M3lH0PTQ==}
@@ -5881,7 +5881,7 @@ snapshots:
 
   axe-core@4.14.0: {}
 
-  axios@1.20.0:
+  axios@1.21.1:
     dependencies:
       follow-redirects: 1.16.3
       form-data: 4.0.6
@@ -7640,7 +7640,7 @@ snapshots:
 
   twilio@5.13.1:
     dependencies:
-      axios: 1.20.0
+      axios: 1.21.1
       dayjs: 1.11.20
       https-proxy-agent: 5.0.1
       jsonwebtoken: 9.0.3
